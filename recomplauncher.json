@@ -1,0 +1,438 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Comix Zone",
+  "repo": "tworth801/Comix-Zone-Genesis-recomp",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your Comix Zone ROM for the Genesis / Mega Drive, USA version (.md, .bin, .gen, .smd or .zip).",
+      "help": "Only the USA version works. The European and Japanese versions do not.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "md",
+            "bin",
+            "gen",
+            "smd",
+            "zip"
+          ]
+        }
+      ],
+      "dumps": [
+        {
+          "name": "USA",
+          "size": 2097152,
+          "crc32": "17da0354"
+        }
+      ]
+    }
+  ],
+  "start": {
+    "program": [
+      "ComixZone.exe"
+    ],
+    "args": [
+      "--game",
+      "{input:game}",
+      "--data",
+      "{data}"
+    ],
+    "opens": "game"
+  },
+  "config": [
+    {
+      "id": "main",
+      "format": "ini",
+      "file": [
+        {
+          "path": "{data}/comixzone.ini"
+        }
+      ]
+    }
+  ],
+  "saves": [
+    "{data}/comixzone.sav"
+  ],
+  "folders": {
+    "saves": [
+      {
+        "path": "{data}"
+      }
+    ]
+  },
+  "settings": [
+    {
+      "id": "widescreen",
+      "label": "Widescreen",
+      "group": "Picture",
+      "help": "Shows more of the comic page on both sides, without stretching.",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "ComixZone/Widescreen": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "ComixZone/Widescreen": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "ComixZone/Widescreen": "1"
+      }
+    },
+    {
+      "id": "resolution",
+      "label": "Resolution",
+      "group": "Picture",
+      "help": "The height the picture is drawn at. The first start picks one that fits your screen.",
+      "choices": [
+        {
+          "label": "Original",
+          "set": {
+            "ComixZone/Resolution": "0"
+          }
+        },
+        {
+          "label": "480p",
+          "set": {
+            "ComixZone/Resolution": "1"
+          }
+        },
+        {
+          "label": "720p",
+          "set": {
+            "ComixZone/Resolution": "2"
+          }
+        },
+        {
+          "label": "1080p",
+          "set": {
+            "ComixZone/Resolution": "3"
+          }
+        },
+        {
+          "label": "1440p",
+          "set": {
+            "ComixZone/Resolution": "4"
+          }
+        },
+        {
+          "label": "4K",
+          "set": {
+            "ComixZone/Resolution": "5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fullscreen",
+      "label": "Full screen",
+      "group": "Picture",
+      "help": "F11 switches in the game.",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "ComixZone/Fullscreen": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "ComixZone/Fullscreen": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "ComixZone/Fullscreen": "0"
+      }
+    },
+    {
+      "id": "style",
+      "label": "Picture style",
+      "group": "Picture",
+      "help": "Sharp pixels as the console drew them, a smooth picture, or redrawn edges.",
+      "choices": [
+        {
+          "label": "Sharp",
+          "set": {
+            "ComixZone/PictureStyle": "0"
+          }
+        },
+        {
+          "label": "Smooth",
+          "set": {
+            "ComixZone/PictureStyle": "1"
+          }
+        },
+        {
+          "label": "Enhanced",
+          "set": {
+            "ComixZone/PictureStyle": "2"
+          }
+        }
+      ],
+      "defaults": {
+        "ComixZone/PictureStyle": "0"
+      }
+    },
+    {
+      "id": "scanlines",
+      "label": "Scanlines",
+      "group": "Picture",
+      "help": "The lines of an old TV. Needs 480p or more.",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "ComixZone/Scanlines": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "ComixZone/Scanlines": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "ComixZone/Scanlines": "0"
+      }
+    },
+    {
+      "id": "flicker",
+      "label": "No sprite flicker",
+      "group": "Picture",
+      "help": "Draws all figures when the console would leave some out.",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "ComixZone/NoFlicker": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "ComixZone/NoFlicker": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "ComixZone/NoFlicker": "0"
+      }
+    },
+    {
+      "id": "slowdown",
+      "label": "No slowdown",
+      "group": "Game",
+      "help": "Keeps busy scenes at 60 fps, where the console slowed down.",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "ComixZone/NoSlowdown": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "ComixZone/NoSlowdown": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "ComixZone/NoSlowdown": "0"
+      }
+    },
+    {
+      "id": "fps",
+      "label": "Show FPS",
+      "group": "Game",
+      "help": "Frames per second, at the bottom of the picture.",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "ComixZone/ShowFPS": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "ComixZone/ShowFPS": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "ComixZone/ShowFPS": "0"
+      }
+    },
+    {
+      "id": "rumble",
+      "label": "Rumble",
+      "group": "Game",
+      "help": "The controller shakes when you are hit.",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "ComixZone/Rumble": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "ComixZone/Rumble": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "ComixZone/Rumble": "1"
+      }
+    },
+    {
+      "id": "energy",
+      "label": "Infinite energy",
+      "group": "Cheats",
+      "help": "Your energy is filled up all the time.",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "ComixZone/InfiniteEnergy": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "ComixZone/InfiniteEnergy": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "ComixZone/InfiniteEnergy": "0"
+      }
+    },
+    {
+      "id": "invincible",
+      "label": "Invincible",
+      "group": "Cheats",
+      "help": "Hits do no damage.",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "ComixZone/Invincible": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "ComixZone/Invincible": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "ComixZone/Invincible": "0"
+      }
+    },
+    {
+      "id": "lives",
+      "label": "Infinite lives",
+      "group": "Cheats",
+      "help": "You always continue where you were.",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "ComixZone/InfiniteLives": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "ComixZone/InfiniteLives": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "ComixZone/InfiniteLives": "0"
+      }
+    },
+    {
+      "id": "items",
+      "label": "Infinite items",
+      "group": "Cheats",
+      "help": "A used item comes back.",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "ComixZone/InfiniteItems": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "ComixZone/InfiniteItems": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "ComixZone/InfiniteItems": "0"
+      }
+    },
+    {
+      "id": "onehit",
+      "label": "One-hit knockouts",
+      "group": "Cheats",
+      "help": "Enemies go down with one hit.",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "ComixZone/OneHitKnockout": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "ComixZone/OneHitKnockout": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "ComixZone/OneHitKnockout": "0"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "id": "Cheats",
+      "advanced": true
+    }
+  ],
+  "actions": [
+    {
+      "id": "saves",
+      "label": "Saves",
+      "help": "Your saved game and settings.",
+      "open": "saves"
+    }
+  ],
+  "system": {
+    "windows": {
+      "version": "10",
+      "graphics": {
+        "d3d11": "10_0"
+      }
+    }
+  }
+}

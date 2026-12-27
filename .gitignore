@@ -1,0 +1,11 @@
+build*/
+dist/
+# never commit the game
+*.md
+!README.md
+*.bin
+*.gen
+*.smd
+*.zip
+*.sav
+comixzone.ini
