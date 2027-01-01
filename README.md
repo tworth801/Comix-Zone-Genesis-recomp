@@ -1,16 +1,49 @@
+<p align="center"><img src="docs/images/icon.png" alt="Comix Zone Recomp" width="160"></p>
+
 # Comix Zone Recomp
+
+<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
 An unofficial Windows port of the Genesis / Mega Drive game Comix Zone, by static recompilation of **your own ROM**.
 
-**This project does not contain the game.** There is no ROM, no artwork, no sound and no translated game code in the source or in the release. When it starts, the program reads your ROM and translates its 68000 code to x86-64 code in memory. This takes a fraction of a second and nothing of the game is written to disk, except in the save file you make yourself. Please do not ask for ROMs here.
+**This project does not contain the game.** There is no ROM, no game data, no sound and no translated game code in the source or in the release. The only pictures of the game are the screenshots on this page. When it starts, the program reads your ROM and translates its 68000 code to x86-64 code in memory. This takes a fraction of a second and nothing of the game is written to disk, except in the save file you make yourself. Please do not ask for ROMs here.
+
+![Deceased District in widescreen](docs/images/deceased-district.png)
 
 ## How to play
 
-1. You need your own copy of **Comix Zone (USA)** for the Genesis: `.md`, `.bin`, `.gen`, `.smd` or `.zip`. CRC32 of the ROM: `17DA0354`. The European and Japanese versions do not work.
-2. Unzip the release and start `ComixZone.exe`.
-3. Point to your ROM. The program remembers where it is. You can also put the ROM in the same folder.
+You need your own copy of **Comix Zone (USA)** for the Genesis / Mega Drive: `.md`, `.bin`, `.gen`, `.smd` or `.zip`.
 
-Needs Windows 10 or 11 (64-bit) and a graphics card with Direct3D 11. The program is not signed, so Windows may show a warning at the first start.
+**With RecompLauncher** (once the game is listed there)
+
+1. Open Comix Zone Recomp in [RecompLauncher](https://recomplauncher.com) and install it.
+2. Choose your ROM when it asks for it. The launcher checks that it is the right one.
+3. Press Play. Picture, game and cheat settings are on the game's page in the launcher too.
+
+**Without a launcher**
+
+1. Download `ComixZone-v…-Windows-x64.zip` from the [latest release](https://github.com/tworth801/Comix-Zone-Genesis-recomp/releases/latest) and unzip it.
+2. Start `ComixZone.exe` and point to your ROM. The program remembers where it is. You can also put the ROM in the same folder.
+
+The program is not signed, so Windows may show a warning at the first start.
+
+## What you need
+
+| | |
+| --- | --- |
+| System | Windows 10 or 11, 64-bit |
+| Graphics card | Direct3D 11 (feature level 10.0 or higher) |
+| ROM | Comix Zone (USA), 2,097,152 bytes, CRC32 `17DA0354`. The European and Japanese versions do not work. |
+| Controller | Optional: an Xbox controller, or one that works like it. Everything also works with the keyboard. |
+
+No installer, no other downloads and no internet connection needed.
+
+## Screenshots
+
+| | |
+| --- | --- |
+| ![Tournament](docs/images/tournament.png) | ![Temple](docs/images/temple.png) |
+| ![Desert](docs/images/desert.png) | ![Settings and cheats on F1](docs/images/settings-menu.png) |
 
 ## Features
 
@@ -35,6 +68,12 @@ Needs Windows 10 or 11 (64-bit) and a graphics card with Direct3D 11. The progra
 | Settings | View | F1, Esc |
 | Full screen | | F11 |
 | Save / load | | F5 / F8 |
+
+## Settings and saved game
+
+The settings (`comixzone.ini`) and the saved game (`comixzone.sav`) are next to the program. In RecompLauncher they are in the game's data folder, which opens with the Saves button. The program writes nothing anywhere else.
+
+Known issue: on the last page (Episode 3, page 2) rocks at the right can look cut off in widescreen until you have walked up to them.
 
 ## Command line
 
@@ -65,4 +104,6 @@ No ROM is needed to build.
 
 The code of this project: MIT, see [LICENSE](LICENSE). It uses mdkit, ymfm and miniz, and a table from MAME's 68000 disassembler: see [LICENSES.txt](LICENSES.txt).
 
-Comix Zone is a trademark of its owner, and the game is their copyright. This is a fan project that is not made, approved or supported by SEGA.
+Made by tworth801 with help from AI (Claude): code, icon and text.
+
+Comix Zone is a trademark of its owner, and the game is their copyright, including what the screenshots show. The icon was made for this project. This is a fan project that is not made, approved or supported by SEGA.
