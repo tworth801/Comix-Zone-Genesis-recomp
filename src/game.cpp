@@ -66,6 +66,7 @@ static struct {
     std::vector<uint8_t> have;                           // per cell: 1 from the ROM, 2 as last seen on the screen
     std::vector<uint32_t> look; std::vector<uint8_t> age; // per cell: what the screen shows there, and for how many frames
     std::vector<uint8_t> tiles; std::vector<uint8_t> tile_have;
+    std::vector<uint8_t> front, front_look, front_age;   // things on the front plane that stand in the water, as last seen: pixel, now, for how many frames
     bool ok = false, known = false; int x0 = 0, y0 = 0, cx = 0, cy = 0, yr = 0; int p0, p1, p2, p3;
 } wm;
 static int16_t true_x[2][81]; static bool true_x_ok;
@@ -90,7 +91,7 @@ static void need_cell(int X, int Y) {
 static void wide_begin(MD& m) {                          // before the first line of a frame
     wm.ok = false; const uint32_t mp = rl(MAP) & 0xFFFFFF, g = rl(MAP_GFX) & 0xFFFFFF; const int w = rw(MAP_W), h = rw(MAP_H);
     if (mp < 0x1000 || mp >= 0x200000 || g < 0x1000 || g >= 0x200000 || w < 41 || h < 29 || w > 512 || h > 512 || mp + 2u * w * h > 0x200000 || !m.vdp_h40()) return;
-    if (mp != wm.map || g != wm.gfx || w != wm.w || h != wm.h) { wm.map = mp; wm.gfx = g; wm.w = w; wm.h = h; wm.px.assign(size_t(w) * h * 64, 0); wm.have.assign(size_t(w) * h, 0); wm.look.assign(size_t(w) * h, 0); wm.age.assign(size_t(w) * h, 0); wm.known = false; wm.tiles.assign(4096 * 32, 0); wm.tile_have.assign(128, 0); }
+    if (mp != wm.map || g != wm.gfx || w != wm.w || h != wm.h) { wm.map = mp; wm.gfx = g; wm.w = w; wm.h = h; wm.px.assign(size_t(w) * h * 64, 0); wm.have.assign(size_t(w) * h, 0); wm.look.assign(size_t(w) * h, 0); wm.age.assign(size_t(w) * h, 0); wm.known = false; wm.tiles.assign(4096 * 32, 0); wm.tile_have.assign(128, 0); wm.front.assign(size_t(w) * h * 64, 0); wm.front_look = wm.front_age = wm.front; }
     const VDP& v = m.vdp; if ((v.reg[4] & 7) != 7 || (v.reg[16] & 0x33) != 1) return;
     auto near = [](int value, int mod, int about) { int d = (value - about) % mod; if (d < 0) d += mod; if (d >= mod / 2) d -= mod; return about + d; };
     const uint32_t hs = uint32_t(v.reg[13] & 0x3F) << 10; int cx = int16_t(rw(MAP_X)), cy = int16_t(rw(MAP_Y));
@@ -114,11 +115,31 @@ static void wide_begin(MD& m) {                          // before the first lin
     wm.ok = true;
 }
 static uint32_t rgb(uint16_t c) { auto ch = [](int v) { return uint32_t(v * 2 * 255 / 14); }; return ch(c >> 1 & 7) << 16 | ch(c >> 5 & 7) << 8 | ch(c >> 9 & 7); }
+// the page at strip or picture position x (0 = left edge of the picture); sway: how far the water moves this line
+static int page_pixel(int x, int Y, int sway, bool& front) {
+    front = true; if (Y < 0 || Y >= wm.h * 8) return 0;
+    auto at = [&](int X, int& b) {                       // true: part of the page's lines and borders, which stand still
+        b = 0; if (X < 0 || X >= wm.w * 8) return true;
+        const int cx = X >> 3, cy = Y >> 3; need_cell(cx, cy); b = wm.px[size_t(Y) * wm.w * 8 + X]; return (b & 0x40) || cx < wm.p0 || cy < wm.p1 || cx > wm.p2 || cy > wm.p3; };
+    int b, c; const int X = wm.x0 + x; front = at(X, b);
+    if (sway && !front) { if (!at(X + sway, c)) b = c; else if (!at(X - sway, c)) b = c; }   // at the border the water sways back
+    return b & 0x3F;
+}
 static void side_line(MD& m, int y) {
     if (y == 0) wide_begin(m);
-    VDP& v = m.vdp; if (!wm.ok || y >= 224) return; v.side_ok = true;
+    VDP& v = m.vdp; m.edge_line = -1; if (!wm.ok || y >= 224) return; v.side_ok = true;
+    int sway = 0; const uint8_t* fore = nullptr;
     if (const int mode = v.reg[11] & 3) {                // water: each line has its own scroll position
-        const uint32_t hs = (uint32_t(v.reg[13] & 0x3F) << 10) + 4 * (mode == 2 ? y & ~7 : mode == 3 ? y : y & 7); int d = (-((v.vram[hs + 2] << 8 | v.vram[hs + 3]) & 0x3FF) - (wm.cx * 8 + 4)) % 512; if (d < 0) d += 512; if (d >= 256) d -= 512; wm.x0 = wm.cx * 8 + 4 + d; }
+        const uint32_t hs = (uint32_t(v.reg[13] & 0x3F) << 10) + 4 * (mode == 2 ? y & ~7 : mode == 3 ? y : y & 7); 
+        auto pos = [&](int k) { int d = (-((v.vram[hs + k] << 8 | v.vram[hs + k + 1]) & 0x3FF) - (wm.cx * 8 + 4)) % 512; if (d < 0) d += 512; if (d >= 256) d -= 512; return wm.cx * 8 + 4 + d; };
+        const int back = pos(2), still = pos(0); wm.x0 = back; if (std::abs(back - still) <= 16) { wm.x0 = still; sway = back - still; }
+        const int Y = m.edge_cover && mode == 3 && wm.x0 == still ? wm.y0 + y : -1;
+        if (Y >= 0 && Y < wm.h * 8) { const size_t row = size_t(Y) * wm.w * 8; fore = &wm.front[row]; const int vy = v.vsram[0] + y;
+            for (int x = 0; x < 320; x++) { const int X = still + x; if (X < 0 || X >= wm.w * 8) continue;
+                const int a = ((v.reg[2] & 0x38) << 10) + 2 * ((vy >> 3 & 31) * 64 + (X >> 3 & 63)), e = v.vram[a] << 8 | v.vram[a + 1], q = e & 0x800 ? 7 - (X & 7) : X & 7, b = v.vram[(e & 0x7FF) * 32 + (e & 0x1000 ? 7 - (vy & 7) : vy & 7) * 4 + (q >> 1)], c = q & 1 ? b & 15 : b >> 4;
+                const uint8_t p = uint8_t(c ? (e >> 9 & 0x30) | c | (e & 0x8000 ? 0x40 : 0) : 0); uint8_t &look = wm.front_look[row + X], &age = wm.front_age[row + X];
+                if (p != look) { look = p; age = 0; } else if (age < 20 && ++age == 20) wm.front[row + X] = p; } } }   // the front plane has the page's lines and stands still
+    for (int x = 0; x < 16; x++) { bool f; const int c = page_pixel(x, wm.y0 + y, sway, f); m.edge[x] = uint8_t(c ? c : v.reg[7] & 0x3F); } m.edge_line = y;
     uint32_t* out = v.side[y]; const uint32_t bg = rgb(v.cram[v.reg[7] & 0x3F]);
     if (!(v.reg[1] & 0x40)) { std::fill_n(out, 2 * SIDE_W, bg); return; }
     uint8_t spr[2 * SIDE_W] = {};                        // colour, bit 6: priority
@@ -137,8 +158,8 @@ static void side_line(MD& m, int y) {
     }
     for (int o = 0; o < 2 * SIDE_W; o++) {
         const int Y = (o < SIDE_W || !(v.reg[11] & 4) ? wm.y0 : wm.yr) + y;
-        const int X = wm.x0 + (o < SIDE_W ? o - SIDE_W : 320 + o - SIDE_W); int b = 0; bool front = true;
-        if (X >= 0 && Y >= 0 && X < wm.w * 8 && Y < wm.h * 8) { const int cx = X >> 3, cy = Y >> 3; need_cell(cx, cy); b = wm.px[size_t(Y) * wm.w * 8 + X]; front = (b & 0x40) || cx < wm.p0 || cy < wm.p1 || cx > wm.p2 || cy > wm.p3; b &= 0x3F; }
+        bool front; int b = page_pixel(o < SIDE_W ? o - SIDE_W : 320 + o - SIDE_W, Y, sway, front);
+        if (const int X = wm.x0 + (o < SIDE_W ? o - SIDE_W : 320 + o - SIDE_W); fore && !front && X >= 0 && X < wm.w * 8 && fore[X]) { b = fore[X] & 0x3F; front = fore[X] & 0x40; }
         const int s = spr[o]; const int c = s && ((s & 0x40) || !front || !b) ? s & 0x3F : b;
         out[o] = c ? rgb(v.cram[c]) : bg;
     }

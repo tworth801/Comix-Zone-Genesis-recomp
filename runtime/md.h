@@ -136,6 +136,7 @@ struct MD {
     bool no_flicker = false;    // no limit of 20 sprites a line
     bool wide = false;          // also draw the strips beside the picture
     void (*side_line)(MD&, int y) = nullptr;    // draws line y of the strips (wide.cpp)
+    uint8_t edge[16]; int edge_line = -1; bool edge_cover = false;   // the page's colours where the game covers the picture's left edge, for this line
     void (*sat_dma)(MD&) = nullptr;             // the sprite table was just sent to the VDP
     void state(struct StateIO& s);              // save states (state.cpp)
 

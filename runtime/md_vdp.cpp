@@ -238,7 +238,7 @@ static void window_line(const VDP& v, int y, int w, bool h40, uint8_t* col, uint
     }
 }
 
-static int sprite_line(VDP& v, int y, int w, bool h40, uint8_t* col, uint8_t* pri, bool nolimit, bool wide) {
+static int sprite_line(VDP& v, int y, int w, bool h40, uint8_t* col, uint8_t* pri, bool nolimit, bool wide, bool& cover) {
     const int max_spr = h40 ? 80 : 64, max_line = h40 ? 20 : 16, max_px = h40 ? 320 : 256;
     const uint32_t sat = h40 ? uint32_t(v.reg[5] & 0x7E) << 9 : uint32_t(v.reg[5] & 0x7F) << 9;
     int list[80], n = 0, idx = 0;
@@ -252,7 +252,7 @@ static int sprite_line(VDP& v, int y, int w, bool h40, uint8_t* col, uint8_t* pr
         idx = w1 & 0x7F;
         if (!idx || idx >= max_spr) break;
     }
-    static bool cover = false; if (y == 0) cover = wide && (v.reg[11] & 4);   // the water below may scroll differently: line 0 decides
+    if (y == 0) cover = wide && (v.reg[11] & 4);   // the water below may scroll differently: line 0 decides
     int budget = max_px;
     bool masked = false, seen_x = false;
     for (int k = 0; k < n && (nolimit || (k < max_line && budget > 0)); k++) {
@@ -308,10 +308,10 @@ void MD::vdp_render_line(int y) {
     plane_line(v, 1, y, w, bc, bp);
     plane_line(v, 0, y, w, ac, ap);
     window_line(v, y, w, h40, ac, ap);
-    const int ns = sprite_line(v, y, w, h40, sc, sp, no_flicker, wide);
+    const int ns = sprite_line(v, y, w, h40, sc, sp, no_flicker, wide, edge_cover);
     if (ns > int(sv.spr_line_max)) sv.spr_line_max = uint32_t(ns);
     if (ns > (h40 ? 20 : 16)) sv.spr_ovf_lines++;
-    const bool sh = v.reg[12] & 8;
+    const bool sh = v.reg[12] & 8, at_edge = wide && edge_cover && edge_line == y;
     for (int x = 0; x < w; x++) {
         int c, level = 1;
         const bool s = sc[x], a = ac[x], b = bc[x];
@@ -323,6 +323,7 @@ void MD::vdp_render_line(int y) {
         else if (a) layer = 1;
         else if (b) layer = 2;
         else layer = 3;
+        if (at_edge && x < 16 && layer >= 2) { out[x] = rgb(v.cram[this->edge[x] & 0x3F], 1); continue; }   // the page's own border, standing still
         if (!sh) {
             c = layer == 0 ? sc[x] : layer == 1 ? ac[x] : layer == 2 ? bc[x] : (v.reg[7] & 0x3F);
             out[x] = rgb(v.cram[c], 1);

@@ -174,7 +174,7 @@ void MD::events() {
                 z80_sync();
                 z80.irq = false;
             }
-            if (line < act && line < MAX_H) { if (line == 0) vdp.side_ok = false; vdp_render_line(line); if (wide && side_line) side_line(*this, line); }
+            if (line < act && line < MAX_H) { if (line == 0) vdp.side_ok = false; if (wide && side_line) side_line(*this, line); vdp_render_line(line); }
             continue;
         }
         if (!line_hblank) {
